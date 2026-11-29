@@ -70,4 +70,11 @@ assert(s.black + s.white > 0 && s.black + s.white <= 64);
 const e = C.evaluate(nb, C.BLACK);
 assert(e > C.evaluate(nb, C.WHITE), 'vedúci hráč má lepšie skóre');
 
+// 10. nextPlayer – ťahy sa striedajú, pri nemožnosti ťahu súper preskočí
+assert.strictEqual(C.nextPlayer(b, C.BLACK), C.WHITE, 'po čiernom ide biely');
+assert.strictEqual(C.nextPlayer(nb, C.BLACK), C.WHITE, 'aj po prvom ťahu ide biely');
+assert.strictEqual(C.nextPlayer(nb, C.WHITE), C.BLACK, 'po bielom ide čierny');
+assert.strictEqual(C.nextPlayer(prechod, C.BLACK), C.BLACK, 'biely nemá ťah → preskočí, ide znovu čierny');
+assert.strictEqual(C.nextPlayer(plna, C.BLACK), null, 'žiadne ťahy → koniec hry (null)');
+
 console.log('Všetky testy prešli ✔  (ťažká AI na úvode: ' + trvanie + ' ms)');
