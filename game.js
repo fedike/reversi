@@ -104,6 +104,15 @@ const ReversiCore = (function () {
     return validMoves(board, BLACK).length === 0 && validMoves(board, WHITE).length === 0;
   }
 
+  // Kto ide ďalší po ťahu hráča `current`: súper, ak má ťah; ak súper nemá ťah,
+  // ide znovu `current` (preskočenie ťahu); null = koniec hry.
+  function nextPlayer(board, current) {
+    const dalsi = opponent(current);
+    if (validMoves(board, dalsi).length > 0) return dalsi;
+    if (validMoves(board, current).length > 0) return current;
+    return null;
+  }
+
   function evaluate(board, player) {
     if (isGameOver(board)) {
       const { black, white } = countStones(board);
@@ -201,7 +210,7 @@ const ReversiCore = (function () {
     opponent, inBounds,
     createBoard, cloneBoard,
     getFlips, validMoves, applyMove,
-    countStones, isGameOver,
+    countStones, isGameOver, nextPlayer,
     evaluate, minimax, chooseMove
   };
 })();
@@ -219,7 +228,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const {
       SIZE, EMPTY, BLACK, WHITE,
       createBoard, getFlips, validMoves, applyMove,
-      countStones, isGameOver, chooseMove, opponent
+      countStones, isGameOver, nextPlayer, chooseMove, opponent
     } = ReversiCore;
 
     const HRAC = BLACK;
@@ -360,10 +369,15 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       poslednyTah = { r, c, flips };
       zvukTah();
       render();
-      if (isGameOver(board)) { ukonciHru(); return; }
-      naTahu = POCITAC;
-      zobrazStav('Počítač hrá…', '');
-      setTimeout(tahPocitaca, 450);
+      const dalsi = nextPlayer(board, HRAC);
+      if (dalsi === null) { ukonciHru(); return; }
+      naTahu = dalsi;
+      if (dalsi === POCITAC) {
+        zobrazStav('Počítač hrá…', '');
+        setTimeout(tahPocitaca, 450);
+      } else {
+        zobrazStav('Počítač nemá kam ťahať – ste na ťahu', 'cervena');
+      }
     }
 
     function tahPocitaca() {
@@ -372,28 +386,28 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
         setTimeout(tahPocitaca, 300);
         return;
       }
-      const tahyPC = validMoves(board, POCITAC);
-      if (tahyPC.length === 0) {
-        if (validMoves(board, HRAC).length === 0) { ukonciHru(); return; }
-        zobrazStav('Nemáte kam ťahať – hrá počítač', '');
-        naTahu = POCITAC;
-        setTimeout(tahPocitaca, 800);
+      const tah = chooseMove(board, POCITAC, obtiaznost);
+      if (!tah) {
+        const dalsi = nextPlayer(board, POCITAC);
+        if (dalsi === null) { ukonciHru(); return; }
+        naTahu = dalsi;
+        zobrazStav('Počítač nemá kam ťahať – ste na ťahu', 'cervena');
+        render();
         return;
       }
-      const tah = chooseMove(board, POCITAC, obtiaznost);
       board = applyMove(board, POCITAC, tah.r, tah.c);
       poslednyTah = { r: tah.r, c: tah.c, flips: tah.flips };
       zvukTah();
       render();
-      if (isGameOver(board)) { ukonciHru(); return; }
-      if (validMoves(board, HRAC).length === 0) {
+      const dalsi = nextPlayer(board, POCITAC);
+      if (dalsi === null) { ukonciHru(); return; }
+      naTahu = dalsi;
+      if (dalsi === HRAC) {
+        zobrazStav('Ste na ťahu', 'cervena');
+      } else {
         zobrazStav('Nemáte kam ťahať – hrá počítač', '');
-        naTahu = POCITAC;
         setTimeout(tahPocitaca, 800);
-        return;
       }
-      naTahu = HRAC;
-      if (!pauza) zobrazStav('Ste na ťahu', 'cervena');
     }
 
     function ukonciHru() {
