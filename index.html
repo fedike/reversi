@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reversi – Hravá hlava</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="horna-lista">
+  <button id="btn-navod" class="tlacidlo-navod" type="button">Návod</button>
+
+  <div class="znacka">
+    <svg class="logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo Hravá hlava">
+      <circle cx="32" cy="36" r="20" fill="#ff8787"/>
+      <path d="M12 36 C12 20 22 12 32 12 C42 12 52 20 52 36 C46 26 38 24 32 24 C26 24 18 26 12 36 Z" fill="#15aabf"/>
+      <circle cx="25" cy="37" r="3.2" fill="#192751"/>
+      <circle cx="39" cy="37" r="3.2" fill="#192751"/>
+      <path d="M24 45 Q32 52 40 45" stroke="#192751" stroke-width="3.5" stroke-linecap="round" fill="none"/>
+      <circle cx="18.5" cy="43" r="2.6" fill="#ffa8a8"/>
+      <circle cx="45.5" cy="43" r="2.6" fill="#ffa8a8"/>
+    </svg>
+    <div class="titul">
+      <h1 class="nazov-hry">Reversi</h1>
+      <p class="podnazov">Hravá hlava</p>
+    </div>
+  </div>
+
+  <div class="ovladanie-hore">
+    <button id="btn-zvuk" class="kruhove" type="button" aria-label="Zapnúť alebo vypnúť zvuk" aria-pressed="true">
+      <svg class="ikona-zvuk-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/>
+        <path d="M15.5 8.5c1.8 1.6 1.8 5.4 0 7M18 6c3 2.8 3 9.2 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+      <svg class="ikona-zvuk-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden>
+        <path d="M3 9v6h4l5 4V5L7 9H3z" fill="currentColor"/>
+        <path d="M15.5 9.5l5 5M20.5 9.5l-5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <button id="btn-cela-obrazovka" class="kruhove" type="button" aria-label="Celá obrazovka">
+      <svg class="ikona-fs-on" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+        <path d="M4 9V4h5M15 4h5v5M4 15v5h5M20 15v5h-5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <svg class="ikona-fs-off" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden>
+        <path d="M9 4v5H4M20 9h-5V4M9 20v-5H4M15 20v-5h5" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="obsah">
+  <section class="stavovy-riadok" aria-live="polite">
+    <div class="kapsuly">
+      <span class="kapsula kapsula-biely"><span class="kotuc kotuc-b" aria-hidden="true"></span>Biely&nbsp;<strong id="skore-b">2</strong></span>
+      <span class="kapsula kapsula-pomer" id="skore-pomer">2 : 2</span>
+      <span class="kapsula kapsula-cierny"><span class="kotuc kotuc-c" aria-hidden="true"></span>Čierny&nbsp;<strong id="skore-c">2</strong></span>
+    </div>
+    <p id="stav-tahu" class="stav-tahu cervena">Ste na ťahu</p>
+    <div class="nastavenia">
+      <div class="prepinac" role="group" aria-label="Obtiažnosť počítača">
+        <button type="button" class="prepinac-volba" data-obtiaznost="lahka">Ľahká</button>
+        <button type="button" class="prepinac-volba aktivna" data-obtiaznost="stredna">Stredná</button>
+        <button type="button" class="prepinac-volba" data-obtiaznost="tazka">Ťažká</button>
+      </div>
+      <span class="kapsula kapsula-cas" id="cas" aria-label="Čas hry">00 : 00</span>
+    </div>
+  </section>
+
+  <section class="plocha-wrapper">
+    <div id="plocha" class="plocha" role="grid" aria-label="Hracia plocha Reversi 8 krát 8"></div>
+  </section>
+
+  <section class="ovladanie-dole">
+    <button id="btn-nova-hra" class="tlacidlo-hlavne" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M20 12a8 8 0 1 1-2.5-5.8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M20.5 3.5v4.5H16" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Nová hra
+    </button>
+    <button id="btn-pauza" class="tlacidlo-hlavne sekundarne" type="button">Pauza</button>
+  </section>
+</main>
+
+<footer class="paticka">Reversi &bull; Hravá hlava</footer>
+
+<div id="modal-navod" class="modal" hidden>
+  <div class="modal-okno" role="dialog" aria-modal="true" aria-labelledby="navod-titul">
+    <button id="btn-zavriet-navod" class="kruhove male" type="button" aria-label="Zavrieť návod">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <h2 id="navod-titul">Návod</h2>
+    <h3>Cieľ hry</h3>
+    <p>Na konci hry mať na ploche viac kameňov svojej farby ako súper. Hráte čiernymi kameňmi proti počítaču (biele kamene).</p>
+    <h3>Pravidlá</h3>
+    <ul>
+      <li>Začína čierny. Ťah je platný, keď sendvičí aspoň jeden súperov kameň medzi váš nový kameň a iný váš kameň (riadok, stĺpec alebo uhlopriečka).</li>
+      <li>Všetky takto chytené súperove kamene sa preklopia na vašu farbu.</li>
+      <li>Ak nemáte žiadny platný ťah, ťah automaticky prechádza na súpera.</li>
+      <li>Hra končí, keď ani jeden hráč nemôže ťahať. Vyhráva ten, kto má viac kameňov.</li>
+    </ul>
+    <h3>Ovládanie</h3>
+    <ul>
+      <li>Kliknite (alebo ťuknite) na zvýraznené pole – tak položíte kameň.</li>
+      <li>Obtiažnosť počítača: Ľahká, Stredná alebo Ťažká.</li>
+      <li>Tlačidlá: Pauza, Nová hra, zvuk a celá obrazovka.</li>
+    </ul>
+  </div>
+</div>
+
+<div id="modal-koniec" class="modal" hidden>
+  <div class="modal-okno" role="dialog" aria-modal="true" aria-labelledby="koniec-titul">
+    <h2 id="koniec-titul">Koniec hry</h2>
+    <p id="vysledok-text" class="vysledok"></p>
+    <p id="vysledok-skore" class="vysledok-skore"></p>
+    <button id="btn-koniec-nova-hra" class="tlacidlo-hlavne" type="button">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M20 12a8 8 0 1 1-2.5-5.8" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M20.5 3.5v4.5H16" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Nová hra
+    </button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
